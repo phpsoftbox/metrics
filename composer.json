@@ -1,0 +1,48 @@
+{
+    "name": "phpsoftbox/metrics",
+    "description": "PHP metrics with counters, gauges, histograms and optional Prometheus and InfluxDB adapters",
+    "type": "library",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Anton K."
+        }
+    ],
+    "config": {
+        "sort-packages": true
+    },
+    "require": {
+        "php": "^8.5"
+    },
+    "require-dev": {
+        "phpsoftbox/cs-fixer": "^1.2.2",
+        "phpunit/phpunit": "^13.3",
+        "promphp/prometheus_client_php": "^2.15.1"
+    },
+    "autoload": {
+        "psr-4": {
+            "PhpSoftBox\\Metrics\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "PhpSoftBox\\Metrics\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "cs:fix": "vendor/bin/psb-cs-fixer fix",
+        "cs:check": "vendor/bin/psb-cs-fixer check --diff"
+    },
+    "prefer-stable": true,
+    "keywords": [
+        "metrics",
+        "prometheus",
+        "influxdb",
+        "monitoring"
+    ],
+    "suggest": {
+        "promphp/prometheus_client_php": "Install ^2.15.1 for Prometheus exposition and shared storage.",
+        "ext-redis": "For the optional PromPHP Redis adapter."
+    }
+}

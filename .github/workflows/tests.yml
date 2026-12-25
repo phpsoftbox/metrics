@@ -1,0 +1,43 @@
+name: Tests
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  php:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+        options: --health-cmd "redis-cli ping" --health-interval 2s --health-timeout 2s --health-retries 15
+      influx:
+        image: influxdb:1.8
+        env:
+          INFLUXDB_DB: metrics
+          INFLUXDB_REPORTING_DISABLED: 'true'
+        ports: ['8086:8086']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: redis
+          tools: composer:v2
+          coverage: none
+      - run: composer validate --strict
+      - run: find src tests config -name '*.php' -print0 | xargs -0 -n1 php -l
+      - run: composer update --no-interaction --no-progress --prefer-dist
+      - run: composer cs:check
+      - run: curl --fail --retry 8 --retry-connrefused --retry-delay 2 http://127.0.0.1:8086/ping
+      - run: vendor/bin/phpunit --fail-on-skipped --fail-on-warning --fail-on-deprecation
+        env:
+          METRICS_TEST_REDIS_HOST: 127.0.0.1
+          METRICS_TEST_INFLUX_URL: http://127.0.0.1:8086
+      - name: Smoke test without optional dependencies
+        run: |
+          composer install --no-dev --no-interaction --no-progress
+          php -r 'require "vendor/autoload.php"; (new PhpSoftBox\Metrics\MetricsClient(new PhpSoftBox\Metrics\Adapter\NullWriter()))->increment("test_total");'
